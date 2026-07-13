@@ -1,3 +1,4 @@
+import base64
 from datetime import datetime
 from io import BytesIO
 from pathlib import Path
@@ -10,6 +11,7 @@ from pallet_control import NFeParser, SEGMENTS
 
 APP_DIR = Path(__file__).resolve().parent
 SPREADSHEET_PATH = APP_DIR / "controle_nf_paletes.xlsx"
+LOGO_PATH = APP_DIR / "assets" / "mdias_logo_white_transparent.png"
 SHEET_NAME = "NF Paletes"
 EXPORT_COLUMNS = [
     "Data",
@@ -32,6 +34,10 @@ TEXT_COLUMNS = [
     "Tipo Operação",
     "Chave de Acesso",
 ]
+LOGO_DATA_URI = (
+    "data:image/png;base64,"
+    + base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+)
 
 
 st.set_page_config(
@@ -209,42 +215,214 @@ def clear_all_data() -> None:
 st.markdown(
     """
     <style>
-    .block-container {max-width: 1600px; padding-top: 1.5rem;}
-    .subtitle {color: #5f6b7a; margin-top: -12px; margin-bottom: 24px;}
+    :root {
+        --mdias-bg: #07111c;
+        --mdias-bg-grid: #0b1724;
+        --mdias-panel: #0c2e4b;
+        --mdias-panel-soft: #0d2740;
+        --mdias-sidebar: #074575;
+        --mdias-line: #245a81;
+        --mdias-gold: #f7b917;
+        --mdias-blue: #006fb7;
+        --mdias-text: #ffffff;
+        --mdias-muted: #b7c9db;
+    }
+
+    .stApp {
+        color: var(--mdias-text);
+        background:
+            linear-gradient(rgba(11, 23, 36, 0.93), rgba(11, 23, 36, 0.93)),
+            linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px),
+            linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+            var(--mdias-bg);
+        background-size: auto, 72px 72px, 72px 72px, auto;
+    }
+
+    .block-container {
+        max-width: 1340px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    [data-testid="stHeader"] {
+        background: #0b0f15;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, var(--mdias-sidebar), #06385f);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    [data-testid="stSidebar"] * {
+        color: var(--mdias-text);
+    }
+
+    .app-hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        min-height: 140px;
+        margin: 0 0 30px;
+        padding: 28px 32px;
+        border: 1px solid var(--mdias-line);
+        border-radius: 8px;
+        background: linear-gradient(135deg, #0d3556 0%, #0b2a44 100%);
+        box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-kicker {
+        color: var(--mdias-gold);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .app-hero h1 {
+        color: var(--mdias-text);
+        font-size: clamp(2rem, 3.1vw, 3rem);
+        line-height: 1.05;
+        margin: 0;
+        letter-spacing: 0;
+    }
+
+    .subtitle {
+        color: #d2e4f6;
+        font-size: 1.03rem;
+        margin: 14px 0 0;
+    }
+
+    .brand-logo {
+        display: block;
+        width: min(360px, 28vw);
+        min-width: 240px;
+        height: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28));
+    }
+
+    h2, h3, [data-testid="stMarkdownContainer"] h2, [data-testid="stMarkdownContainer"] h3 {
+        color: var(--mdias-text);
+        letter-spacing: 0;
+    }
+
+    .stMarkdown p, label, [data-testid="stCaptionContainer"] {
+        color: var(--mdias-muted);
+    }
+
+    [data-testid="stExpander"] {
+        border: 1px solid rgba(80, 127, 165, 0.58);
+        border-radius: 8px;
+        background: rgba(12, 46, 75, 0.35);
+    }
+
+    [data-testid="stFileUploader"] section {
+        border: 1px solid rgba(80, 127, 165, 0.7);
+        border-radius: 8px;
+        background: rgba(12, 46, 75, 0.58);
+    }
+
+    [data-testid="stFileUploader"] section:hover {
+        border-color: var(--mdias-gold);
+    }
+
+    [data-testid="stFileUploader"] button,
+    .stButton button,
+    .stDownloadButton button {
+        min-height: 42px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-weight: 750;
+        letter-spacing: 0;
+    }
+
+    .stButton button[kind="primary"],
+    .stDownloadButton button[kind="primary"] {
+        background: var(--mdias-blue);
+        border-color: var(--mdias-blue);
+        color: var(--mdias-text);
+    }
+
+    .stButton button[kind="primary"]:hover,
+    .stDownloadButton button[kind="primary"]:hover {
+        background: #087fcf;
+        border-color: var(--mdias-gold);
+        color: var(--mdias-text);
+    }
+
+    .stButton button[kind="secondary"] {
+        background: rgba(12, 46, 75, 0.7);
+        color: var(--mdias-text);
+    }
+
     .dashboard-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-        margin: 8px 0 18px;
+        gap: 18px;
+        margin: 18px 0 30px;
     }
     .dashboard-card {
-        background: var(--secondary-background-color);
-        color: var(--text-color);
-        border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
-        border-left: 5px solid var(--primary-color);
-        border-radius: 12px;
-        padding: 18px 20px;
-        box-shadow: 0 2px 8px color-mix(in srgb, var(--text-color) 8%, transparent);
+        position: relative;
+        overflow: hidden;
+        min-height: 112px;
+        background: linear-gradient(135deg, var(--mdias-panel) 0%, var(--mdias-panel-soft) 100%);
+        color: var(--mdias-text);
+        border: 1px solid var(--mdias-line);
+        border-left: 5px solid var(--mdias-gold);
+        border-radius: 8px;
+        padding: 22px 24px;
+        box-shadow: 0 14px 35px rgba(0, 0, 0, 0.2);
     }
     .dashboard-label {
-        color: color-mix(in srgb, var(--text-color) 72%, transparent);
-        font-size: 0.85rem;
-        font-weight: 600;
-        letter-spacing: 0.02em;
-        margin-bottom: 6px;
+        color: var(--mdias-gold);
+        font-size: 0.78rem;
+        font-weight: 850;
+        text-transform: uppercase;
+        margin-bottom: 18px;
     }
     .dashboard-value {
-        color: var(--text-color);
-        font-size: 2rem;
-        font-weight: 700;
+        color: var(--mdias-text);
+        font-size: 2.05rem;
+        font-weight: 850;
         line-height: 1;
     }
     .dashboard-helper {
-        color: color-mix(in srgb, var(--text-color) 58%, transparent);
-        font-size: 0.75rem;
+        color: var(--mdias-muted);
+        font-size: 0.82rem;
         margin-top: 8px;
     }
+
+    [data-testid="stDataFrame"],
+    [data-testid="stDataEditor"] {
+        border: 1px solid rgba(80, 127, 165, 0.7);
+        border-radius: 8px;
+        overflow: hidden;
+        background: rgba(8, 13, 21, 0.7);
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 8px;
+    }
+
+    hr {
+        border-color: rgba(255, 255, 255, 0.13);
+        margin: 2rem 0;
+    }
+
     @media (max-width: 700px) {
+        .block-container {padding-top: 1rem;}
+        .app-hero {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 22px;
+        }
+        .brand-logo {
+            width: min(300px, 78vw);
+            min-width: 0;
+        }
         .dashboard-grid {grid-template-columns: 1fr;}
     }
     </style>
@@ -252,9 +430,17 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.title("Controle Automatizado de NF de Paletes")
 st.markdown(
-    '<p class="subtitle">Importação de XML e atualização da planilha compartilhada.</p>',
+    f"""
+    <section class="app-hero">
+        <div>
+            <div class="brand-kicker">M. Dias Branco</div>
+            <h1>Controle Automatizado de NF de Paletes</h1>
+            <p class="subtitle">Importação de XML e atualização da planilha compartilhada.</p>
+        </div>
+        <img class="brand-logo" src="{LOGO_DATA_URI}" alt="M. Dias Branco">
+    </section>
+    """,
     unsafe_allow_html=True,
 )
 
